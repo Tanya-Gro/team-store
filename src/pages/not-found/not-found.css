@@ -1,0 +1,55 @@
+.container.not-found {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+  max-width: calc(100vw - 40px);
+
+  background: linear-gradient(135deg, #1b382c 0%, #102019 100%);
+  color: var(--text-on-dark);
+  border-radius: var(--radius-md);
+  padding: 32px;
+  margin: 32px 20px;
+  border: 1px solid var(--gold);
+}
+
+.not-found__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  max-width: 460px;
+  width: 100%;
+  padding: 40px 28px;
+}
+
+.not-found__code {
+  font-family: var(--font-heading);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--primary);
+  text-shadow: 0 4px 20px rgba(233, 196, 138, 0.25);
+}
+
+.not-found__title {
+  font-size: 26px;
+  color: var(--text);
+  cursor: default;
+}
+
+.not-found__title:hover {
+  text-decoration: none;
+}
+
+.not-found__description {
+  font-size: 15px;
+  color: var(--text-muted);
+  max-width: 340px;
+}
+
+.not-found__btn {
+  margin-top: 8px;
+  min-width: 160px;
+}
