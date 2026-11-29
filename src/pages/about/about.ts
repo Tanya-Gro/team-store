@@ -1,74 +1,159 @@
+import {
+  createElement,
+  getElementButton,
+  getElementDiv,
+  getElementH2,
+  getElementH3,
+  getElementP,
+  getElementSection,
+  getElementSpan,
+} from "@/utils/get-element";
 import "./about.css";
 
-export function AboutPage(): HTMLElement {
-  const section = document.createElement("section");
-  section.className = "container";
+type TeamMember = {
+  name: string;
+  github: string;
+  avatar: string;
+  badgeText: string;
+  roleDescription: string;
+  ballModifier?: string;
+};
 
-  section.innerHTML = `
-    <div class="hero">
-      <span class="badge">🎄 Новогодняя мастерская подарков</span>
-      <h1>Тепло, хвоя и подарки ручной работы</h1>
-      <p>
-        Мы собираем уютные праздничные наборы, свечи с ароматом зимнего леса и игрушки,
-        которые создают настроение с первой секунды.
-      </p>
-    </div>
+const TEAM_MEMBERS: readonly TeamMember[] = [
+  {
+    name: "Таня",
+    github: "https://github.com/Tanya-Gro",
+    avatar: "https://github.com/Tanya-Gro.png",
+    badgeText: "✨ Визуал и структура",
+    roleDescription: "Отвечает за архитектуру, навигацию и аккуратную подачу каждого экрана.",
+  },
+  {
+    name: "Максим",
+    github: "https://github.com/MaxPalianski",
+    avatar: "https://github.com/MaxPalianski.png",
+    badgeText: "🎁 Атмосфера и интерактив",
+    roleDescription: "Наполняет мастерскую праздничным настроением, деталями и живой логикой.",
+    ballModifier: "ornament-ball--pine",
+  },
+];
 
-    <div class="team-grid">
-      <article class="ornament-card">
-        <div class="ornament-ball">
-          <img
-            class="ornament-ball__img"
-            src="https://github.com/Tanya-Gro.png"
-            alt="Таня — GitHub аватар"
-          />
-        </div>
-        <span class="badge">✨ Визуал и структура</span>
-        <h3><a href="https://github.com/Tanya-Gro" target="_blank" rel="noreferrer">Таня</a></h3>
-        <p class="product-card__price" style="font-size: 14px; font-weight: 500;">
-          Отвечает за архитектуру, навигацию и аккуратную подачу каждого экрана.
-        </p>
-      </article>
+function createHeroSection(): HTMLElement {
+  return getElementDiv({
+    classes: "hero",
+    children: [
+      getElementSpan({
+        classes: "badge",
+        text: "🎄 Новогодняя мастерская подарков",
+      }),
+      getElementH2({
+        text: "Тепло, хвоя и подарки ручной работы",
+      }),
+      getElementP({
+        text: "Мы собираем уютные праздничные наборы, свечи с ароматом зимнего леса и игрушки, которые создают настроение с первой секунды.",
+      }),
+    ],
+  });
+}
 
-      <article class="ornament-card">
-        <div class="ornament-ball ornament-ball--pine">
-          <img
-            class="ornament-ball__img"
-            src="https://github.com/MaxPalianski.png"
-            alt="Максим — GitHub аватар"
-          />
-        </div>
-        <span class="badge">🎁 Атмосфера и интерактив</span>
-        <h3><a href="https://github.com/MaxPalianski" target="_blank" rel="noreferrer">Максим</a></h3>
-        <p class="product-card__price" style="font-size: 14px; font-weight: 500;">
-          Наполняет мастерскую праздничным настроением, деталями и живой логикой.
-        </p>
-      </article>
-    </div>
+function createMemberCard(member: TeamMember): HTMLElement {
+  const ballClasses = ["ornament-ball", member.ballModifier].filter(Boolean).join(" ");
 
-    <div class="gift-box-banner">
-      <div>
-        <span class="badge">🎁 Подарки и игрушки</span>
-        <h3 style="margin-top: 8px;">Хочешь праздничный бонус к заказу?</h3>
-        <p id="gift-message" class="promo-reveal" style="color: var(--text-muted);">
-          Нажми на подарок, чтобы открыть новогодний сюрприз!
-        </p>
-      </div>
-      <button type="button" class="btn btn--accent" id="open-gift-btn">
-        🎁 Открыть сюрприз
-      </button>
-    </div>
-  `;
-
-  const button = section.querySelector<HTMLButtonElement>("#open-gift-btn");
-  const message = section.querySelector<HTMLParagraphElement>("#gift-message");
-
-  button?.addEventListener("click", () => {
-    if (!message) return;
-    message.className = "promo-reveal";
-    message.textContent =
-      "✨ С наступающим! Лови промокод SALE10 на скидку 10% в корзине и заглядывай в каталог!";
+  const avatarImg = createElement({
+    tag: "img",
+    classes: "ornament-ball__img",
+    attributes: {
+      src: member.avatar,
+      alt: `${member.name} — GitHub аватар`,
+    },
   });
 
-  return section;
+  const ball = getElementDiv({
+    classes: ballClasses,
+    children: [avatarImg],
+  });
+
+  const badge = getElementSpan({
+    classes: "badge",
+    text: member.badgeText,
+  });
+
+  const profileLink = createElement({
+    tag: "a",
+    text: member.name,
+    attributes: {
+      href: member.github,
+      target: "_blank",
+      rel: "noreferrer",
+    },
+  });
+
+  const heading = getElementH3({
+    children: [profileLink],
+  });
+
+  const description = getElementP({
+    classes: "ornament-card__desc",
+    text: member.roleDescription,
+  });
+
+  return createElement({
+    tag: "article",
+    classes: "ornament-card",
+    children: [ball, badge, heading, description],
+  });
+}
+
+function createGiftBanner(): HTMLElement {
+  const giftMessage = getElementP({
+    classes: "promo-reveal gift-box-banner__message",
+    text: "Нажми на подарок, чтобы открыть новогодний сюрприз!",
+  });
+
+  const openGiftButton = getElementButton({
+    classes: "btn btn--accent",
+    text: "🎁 Открыть сюрприз",
+    attributes: { type: "button" },
+    events: {
+      click: () => {
+        giftMessage.textContent =
+          "✨ С наступающим! Лови промокод SALE10 на скидку 10% в корзине и заглядывай в каталог!";
+        giftMessage.classList.add("promo-reveal--active");
+      },
+    },
+  });
+
+  const bannerContent = getElementDiv({
+    children: [
+      getElementSpan({
+        classes: "badge",
+        text: "🎁 Подарки и игрушки",
+      }),
+      getElementH3({
+        classes: "gift-box-banner__title",
+        text: "Хочешь праздничный бонус к заказу?",
+      }),
+      giftMessage,
+    ],
+  });
+
+  return getElementDiv({
+    classes: "gift-box-banner",
+    children: [bannerContent, openGiftButton],
+  });
+}
+
+export function AboutPage(): HTMLElement {
+  const hero = createHeroSection();
+
+  const teamGrid = getElementDiv({
+    classes: "team-grid",
+    children: TEAM_MEMBERS.map(createMemberCard),
+  });
+
+  const giftBanner = createGiftBanner();
+
+  return getElementSection({
+    classes: "container",
+    children: [hero, teamGrid, giftBanner],
+  });
 }
