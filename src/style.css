@@ -36,6 +36,7 @@ body {
   line-height: 1.5;
   color: var(--text);
   background-color: var(--bg);
+  box-sizing: border-box;
 }
 
 h1,
@@ -44,6 +45,12 @@ h3 {
   margin: 0;
   font-family: var(--font-heading);
   color: var(--primary);
+}
+
+h1:hover {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  cursor: pointer;
 }
 
 p {
@@ -55,21 +62,6 @@ p {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 20px;
-}
-
-.header {
-  background-color: var(--surface);
-  color: var(--text-on-dark);
-  border-bottom: 3px solid var(--gold);
-  padding: 16px 0;
-}
-
-.header__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
 }
 
 .nav {

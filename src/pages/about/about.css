@@ -2,7 +2,7 @@
   background: linear-gradient(135deg, #1b382c 0%, #102019 100%);
   color: var(--text-on-dark);
   border-radius: var(--radius-md);
-  padding: 40px 32px;
+  padding: 32px;
   margin-bottom: 32px;
   border: 1px solid var(--gold);
 }
@@ -173,4 +173,18 @@
   margin-top: 12px;
   font-weight: 600;
   color: var(--primary);
+}
+
+.ornament-card__desc {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--primary);
+}
+
+.gift-box-banner__title {
+  margin-top: 8px;
+}
+
+.gift-box-banner__message {
+  color: var(--text-muted);
 }
