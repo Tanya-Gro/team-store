@@ -1,6 +1,7 @@
 import { router } from "@/app/router/router";
 import { Header } from "@/components/header/header";
-import { createSnowfall } from "@/pages/about/about";
+import { createSnowfall } from "@/utils/snowfall";
+
 import "./style.css";
 
 const app = document.querySelector<HTMLDivElement>("#app");
