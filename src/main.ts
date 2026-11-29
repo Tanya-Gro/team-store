@@ -2,7 +2,7 @@ import { router } from "@/app/router/router";
 import { Header } from "@/components/header/header";
 import { createSnowfall } from "@/pages/about/about";
 import "./style.css";
-
+import "./styles/base.css";
 const app = document.querySelector<HTMLDivElement>("#app");
 
 if (app) {
