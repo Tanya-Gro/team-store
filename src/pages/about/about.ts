@@ -1,5 +1,6 @@
 import "./about.css";
-export function renderAboutPage(): HTMLElement {
+
+export function AboutPage(): HTMLElement {
   const section = document.createElement("section");
   section.className = "container";
 

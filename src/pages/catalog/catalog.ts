@@ -1,7 +1,7 @@
 import { appStore } from "@/app/store/app-store";
 import { getElementButton, getElementDiv, getElementH2 } from "@/utils/get-element";
 
-export const Catalog = () => {
+export const CatalogPage = () => {
   const content = getElementH2({ text: "Catalog Page" });
 
   const btn = getElementButton({
