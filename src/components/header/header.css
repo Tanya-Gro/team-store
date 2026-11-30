@@ -1,9 +1,16 @@
 .header {
+  position: sticky;
+  display: flex;
+  justify-content: space-between;
+  top: 0;
+  z-index: 100;
   background-color: var(--surface);
   color: var(--text-on-dark);
   padding: 16px 20px;
-  display: flex;
-  justify-content: space-between;
+  max-width: 1200px;
+  margin: 0 auto;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
 }
 
 .header__inner {
