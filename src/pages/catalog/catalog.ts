@@ -3,23 +3,25 @@ import { category_options, CURRENCY_SYMBOL } from "@/data/types";
 import {
   ALL_CATEGORIES,
   DEFAULT_FILTERS,
-  filterAndSortProducts,
   type CategoryFilter,
   type FilterParams,
   type SortOrder,
-} from "@/utils/catalog-helpers";
+} from "./types";
 import {
-  createElement,
   getElementButton,
   getElementDiv,
   getElementH2,
   getElementH3,
   getElementInput,
+  getElementLabel,
+  getElementOption,
   getElementP,
   getElementSection,
+  getElementSelect,
 } from "@/utils/get-element";
-import "./catalog.css";
 import { ProductCard } from "./product-card/product-card";
+
+import "./catalog.css";
 
 export const CatalogPage = (): HTMLElement => {
   const filters: FilterParams = { ...DEFAULT_FILTERS };
@@ -38,55 +40,81 @@ export const CatalogPage = (): HTMLElement => {
   const searchInput = getElementInput({
     classes: "input",
     attributes: { type: "search", placeholder: "Поиск по названию..." },
+    events: {
+      input: () => {
+        filters.search = searchInput.value;
+        updateList();
+      },
+    },
   });
 
-  const categorySelect = createElement({
-    tag: "select",
+  const categorySelect = getElementSelect({
     classes: "input",
     children: [
-      createElement({
-        tag: "option",
+      getElementOption({
         text: "Все категории",
         attributes: { value: ALL_CATEGORIES },
       }),
       ...category_options.map(({ value, label }) =>
-        createElement({ tag: "option", text: label, attributes: { value } })
+        getElementOption({ text: label, attributes: { value } })
       ),
     ],
+    events: {
+      change: () => {
+        filters.category = categorySelect.value as CategoryFilter;
+        updateList();
+      },
+    },
   });
 
   const minPriceInput = getElementInput({
     classes: "input",
     attributes: { type: "number", min: "0", step: "0.5", placeholder: "От" },
+    events: {
+      input: () => {
+        filters.minPrice = minPriceInput.value === "" ? null : Number(minPriceInput.value);
+        updateList();
+      },
+    },
   });
 
   const maxPriceInput = getElementInput({
     classes: "input",
     attributes: { type: "number", min: "0", step: "0.5", placeholder: "До" },
+    events: {
+      input: () => {
+        filters.maxPrice = maxPriceInput.value === "" ? null : Number(maxPriceInput.value);
+        updateList();
+      },
+    },
   });
 
-  const sortSelect = createElement({
-    tag: "select",
+  const sortSelect = getElementSelect({
     classes: "input",
     children: [
-      createElement({ tag: "option", text: "По умолчанию", attributes: { value: "default" } }),
-      createElement({
-        tag: "option",
+      getElementOption({ text: "По умолчанию", attributes: { value: "default" } }),
+      getElementOption({
         text: "Цена: по возрастанию",
         attributes: { value: "price-asc" },
       }),
-      createElement({
-        tag: "option",
+      getElementOption({
         text: "Цена: по убыванию",
         attributes: { value: "price-desc" },
       }),
     ],
+    events: {
+      change: () => {
+        filters.sort = sortSelect.value as SortOrder;
+        updateList();
+      },
+    },
   });
 
   const resetBtn = getElementButton({
     classes: "btn btn--accent",
     text: "Сбросить",
     attributes: { type: "button" },
+    events: { click: () => resetAllFilters },
   });
 
   const statusText = getElementP({ classes: "catalog__status" });
@@ -99,11 +127,11 @@ export const CatalogPage = (): HTMLElement => {
     minPriceInput.value = "";
     maxPriceInput.value = "";
     sortSelect.value = "default";
-    renderList();
+    updateList();
   };
 
-  const renderList = (): void => {
-    const filtered = filterAndSortProducts(products, filters);
+  const updateList = (): void => {
+    const filtered = products;
     statusText.textContent = `Найдено товаров: ${filtered.length}`;
     gridContainer.replaceChildren();
 
@@ -134,31 +162,6 @@ export const CatalogPage = (): HTMLElement => {
     gridContainer.append(...filtered.map(ProductCard));
   };
 
-  searchInput.addEventListener("input", () => {
-    filters.search = searchInput.value;
-    renderList();
-  });
-
-  categorySelect.addEventListener("change", () => {
-    filters.category = categorySelect.value as CategoryFilter;
-    renderList();
-  });
-
-  minPriceInput.addEventListener("input", () => {
-    filters.minPrice = minPriceInput.value === "" ? null : Number(minPriceInput.value);
-    renderList();
-  });
-
-  maxPriceInput.addEventListener("input", () => {
-    filters.maxPrice = maxPriceInput.value === "" ? null : Number(maxPriceInput.value);
-    renderList();
-  });
-
-  sortSelect.addEventListener("change", () => {
-    filters.sort = sortSelect.value as SortOrder;
-    renderList();
-  });
-
   resetBtn.addEventListener("click", resetAllFilters);
 
   const filtersPanel = getElementDiv({
@@ -167,22 +170,21 @@ export const CatalogPage = (): HTMLElement => {
       getElementDiv({
         classes: "catalog-filters__group",
         children: [
-          createElement({ tag: "label", classes: "catalog-filters__label", text: "Поиск" }),
+          getElementLabel({ classes: "catalog-filters__label", text: "Поиск" }),
           searchInput,
         ],
       }),
       getElementDiv({
         classes: "catalog-filters__group",
         children: [
-          createElement({ tag: "label", classes: "catalog-filters__label", text: "Категория" }),
+          getElementLabel({ classes: "catalog-filters__label", text: "Категория" }),
           categorySelect,
         ],
       }),
       getElementDiv({
         classes: "catalog-filters__group",
         children: [
-          createElement({
-            tag: "label",
+          getElementLabel({
             classes: "catalog-filters__label",
             text: `Цена, ${CURRENCY_SYMBOL}`,
           }),
@@ -195,7 +197,7 @@ export const CatalogPage = (): HTMLElement => {
       getElementDiv({
         classes: "catalog-filters__group",
         children: [
-          createElement({ tag: "label", classes: "catalog-filters__label", text: "Сортировка" }),
+          getElementLabel({ classes: "catalog-filters__label", text: "Сортировка" }),
           sortSelect,
         ],
       }),
@@ -203,7 +205,7 @@ export const CatalogPage = (): HTMLElement => {
     ],
   });
 
-  renderList();
+  updateList();
 
   return getElementSection({
     classes: "container catalog",
