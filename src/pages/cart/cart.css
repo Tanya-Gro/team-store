@@ -1,0 +1,236 @@
+.cart-page {
+  padding-block: 32px 64px;
+}
+
+.cart-page__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cart-page__header h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  color: var(--primary);
+}
+
+.cart-page__back {
+  color: var(--primary);
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color 0.2s ease;
+}
+
+.cart-page__back:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+.cart-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  align-items: start;
+  gap: 24px;
+}
+
+.cart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* корзина */
+.cart-item {
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+}
+
+.cart-item__img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  background-color: var(--surface-soft);
+}
+
+.cart-item__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-item__title {
+  margin: 0 0 6px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cart-item__price {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.cart-item__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cart-item__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background-color: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.cart-item__btn:hover {
+  border-color: var(--primary);
+  background-color: var(--surface);
+}
+
+.cart-item__quantity {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cart-item__total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 100px;
+}
+
+.cart-item__total-price {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.cart-item__remove {
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+
+/* промокод и итог */
+.cart-summary {
+  position: sticky;
+  top: 24px;
+  padding: 24px;
+}
+
+.cart-summary__title {
+  margin: 0 0 20px;
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  color: var(--primary);
+}
+
+.cart-promo {
+  margin-bottom: 20px;
+}
+
+.cart-promo__label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.cart-promo__row {
+  display: flex;
+  gap: 8px;
+}
+
+.cart-promo__input {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-promo__hint {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.cart-summary__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 16px;
+  margin-bottom: 20px;
+  border-block: 1px solid var(--border);
+}
+
+.cart-summary__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--text-muted);
+}
+
+.cart-summary__row span:last-child {
+  color: var(--text);
+}
+
+.cart-summary__row--total {
+  padding-top: 8px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cart-summary__row--total span:last-child {
+  font-size: 1.35rem;
+  color: var(--primary);
+}
+
+.cart-summary__checkout {
+  width: 100%;
+  padding: 14px;
+}
+
+/* адаптив */
+@media (max-width: 900px) {
+  .cart-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .cart-item {
+    flex-wrap: wrap;
+  }
+
+  .cart-item__info {
+    flex-basis: calc(100% - 96px);
+  }
+
+  .cart-item__controls {
+    margin-left: auto;
+  }
+}
