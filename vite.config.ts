@@ -7,4 +7,10 @@ export default defineConfig({
       "@": resolve(import.meta.dirname, "src"),
     },
   },
+  test: {
+    coverage: {
+      include: ["src/**/*.{ts,js}"],
+      exclude: ["src/main.ts"],
+    },
+  },
 });

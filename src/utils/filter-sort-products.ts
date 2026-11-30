@@ -2,7 +2,7 @@ import type { Product } from "@/data/types";
 import { ALL_CATEGORIES } from "@/pages/catalog/types";
 import type { CategoryFilter, FilterParams, SortOrder } from "@/pages/catalog/types";
 
-function filterBySearch(products: readonly Product[], search: string): Product[] {
+export function filterBySearch(products: readonly Product[], search: string): Product[] {
   const normalized = search.trim().toLowerCase();
   if (!normalized) {
     return [...products];
@@ -10,14 +10,17 @@ function filterBySearch(products: readonly Product[], search: string): Product[]
   return products.filter((item) => item.title.toLowerCase().includes(normalized));
 }
 
-function filterByCategory(products: readonly Product[], category: CategoryFilter): Product[] {
+export function filterByCategory(
+  products: readonly Product[],
+  category: CategoryFilter
+): Product[] {
   if (category === ALL_CATEGORIES) {
     return [...products];
   }
   return products.filter((item) => item.category === category);
 }
 
-function filterByPriceRange(
+export function filterByPriceRange(
   products: readonly Product[],
   minPrice: number | null,
   maxPrice: number | null
@@ -29,7 +32,7 @@ function filterByPriceRange(
   });
 }
 
-function sortProducts(products: readonly Product[], sort: SortOrder): Product[] {
+export function sortProducts(products: readonly Product[], sort: SortOrder): Product[] {
   const copy = [...products];
   if (sort === "price-asc") {
     return copy.sort((a, b) => a.price - b.price);
