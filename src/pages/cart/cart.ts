@@ -1,14 +1,12 @@
 import "./cart.css";
 
-import { products } from "@/data/products";
-import { CURRENCY_SYMBOL } from "@/data/types";
+import { CURRENCY_SYMBOL, type CartItem } from "@/data/types";
 import {
   calculateTotals,
   changeItemQuantity,
   loadCartFromStorage,
   removeCartItem,
   saveCartToStorage,
-  type CartItem,
 } from "@/utils/cart";
 import {
   createElement,
@@ -22,11 +20,6 @@ import {
   getElementSection,
   getElementSpan,
 } from "@/utils/get-element";
-
-const fallbackItems: CartItem[] = products.slice(0, 3).map((item, index) => ({
-  ...item,
-  quantity: index + 1,
-}));
 
 type CartAction = "increase" | "decrease" | "remove";
 
@@ -150,7 +143,7 @@ function createSummaryRow(label: string, value: string, extraClass = ""): HTMLDi
 
 export const CartPage = (): HTMLElement => {
   const storedItems = loadCartFromStorage();
-  let items: CartItem[] = storedItems.length > 0 ? storedItems : fallbackItems;
+  let items: CartItem[] = storedItems;
   let promoCode = "";
   let promoStatus = "";
   let orderCompleted = false;
