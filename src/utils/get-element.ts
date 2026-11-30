@@ -101,3 +101,9 @@ export const getElementHr: (options: ElementOptions) => HTMLHRElement = createEl
 
 export const getElementSection: (options: ElementOptions) => HTMLElement =
   createElementFactory("section");
+
+export const getElementImg: (options: ElementOptions) => HTMLImageElement =
+  createElementFactory("img");
+
+export const getElementArticle: (options: ElementOptions) => HTMLElement =
+  createElementFactory("article");
