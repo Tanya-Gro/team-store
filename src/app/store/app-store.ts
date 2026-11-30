@@ -24,6 +24,13 @@ function createAppStore() {
 
   const getCart = (): CartItem[] => cart.map((item) => ({ ...item }));
 
+  const setCart = (nextItems: CartItem[]): void => {
+    cart.splice(0, cart.length, ...nextItems.map((item) => ({ ...item })));
+    cartCount = cart.reduce((acc, prod) => acc + prod.quantity, 0);
+    saveCartToStorage(cart);
+    notifyCartUpdated();
+  };
+
   return {
     getPage: (): Page => currentPage,
 
@@ -35,6 +42,7 @@ function createAppStore() {
 
     getCart,
     getCartCount,
+    setCart,
 
     addToCart: (product: Product): void => {
       const existing = cart.find((item) => item.id === product.id);

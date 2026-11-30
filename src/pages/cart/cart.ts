@@ -1,12 +1,12 @@
 import "./cart.css";
 
 import { CURRENCY_SYMBOL, type CartItem } from "@/data/types";
+import { appStore } from "@/app/store/app-store";
 import {
   calculateTotals,
   changeItemQuantity,
   loadCartFromStorage,
   removeCartItem,
-  saveCartToStorage,
 } from "@/utils/cart";
 import {
   createElement,
@@ -142,8 +142,7 @@ function createSummaryRow(label: string, value: string, extraClass = ""): HTMLDi
 }
 
 export const CartPage = (): HTMLElement => {
-  const storedItems = loadCartFromStorage();
-  let items: CartItem[] = storedItems;
+  let items: CartItem[] = loadCartFromStorage();
   let promoCode = "";
   let promoStatus = "";
   let orderCompleted = false;
@@ -163,7 +162,7 @@ export const CartPage = (): HTMLElement => {
       items = removeCartItem(items, id);
     }
 
-    saveCartToStorage(items);
+    appStore.setCart(items);
     render();
   };
 
@@ -253,7 +252,7 @@ export const CartPage = (): HTMLElement => {
                 createSummaryRow("Товары", `${subtotal.toFixed(2)} ${CURRENCY_SYMBOL}`),
                 createSummaryRow(
                   "Скидка",
-                  `−${discount.toFixed(2)} ${CURRENCY_SYMBOL}`,
+                  `-${discount.toFixed(2)} ${CURRENCY_SYMBOL}`,
                   promoApplied ? "cart-summary__row--discount" : ""
                 ),
                 createSummaryRow(
@@ -274,7 +273,7 @@ export const CartPage = (): HTMLElement => {
                   promoCode = "";
                   promoStatus = "";
                   orderCompleted = true;
-                  saveCartToStorage(items);
+                  appStore.setCart(items);
                   render();
                 },
               },
