@@ -1,8 +1,4 @@
-import type { Product } from "@/data/types";
-
-export interface CartItem extends Product {
-  quantity: number;
-}
+import type { CartItem } from "@/data/types";
 
 export interface CartTotals {
   subtotal: number;

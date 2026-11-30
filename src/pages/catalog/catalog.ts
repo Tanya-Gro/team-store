@@ -20,6 +20,7 @@ import {
   getElementSelect,
 } from "@/utils/get-element";
 import { ProductCard } from "./product-card/product-card";
+import { filterSortProducts } from "@/utils/filter-sort-products";
 
 import "./catalog.css";
 
@@ -131,7 +132,7 @@ export const CatalogPage = (): HTMLElement => {
   };
 
   const updateList = (): void => {
-    const filtered = products;
+    const filtered = filterSortProducts(products, filters);
     statusText.textContent = `Найдено товаров: ${filtered.length}`;
     gridContainer.replaceChildren();
 

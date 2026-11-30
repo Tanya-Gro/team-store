@@ -1,11 +1,7 @@
 import { createEventEmitter } from "./event-emitter";
 import type { Page } from "@/app/router/types";
-import type { Product } from "@/data/types";
-
-export type CartItem = {
-  product: Product;
-  quantity: number;
-};
+import type { CartItem, Product } from "@/data/types";
+import { loadCartFromStorage, saveCartToStorage } from "@/utils/cart";
 
 type StoreEvents = {
   pageChange: Page;
@@ -15,8 +11,8 @@ type StoreEvents = {
 
 function createAppStore() {
   let currentPage: Page = "about";
-  let cartCount = 0;
-  const cart: CartItem[] = [];
+  const cart: CartItem[] = loadCartFromStorage();
+  let cartCount = cart.reduce((acc, prod) => acc + prod.quantity, 0);
   const emitter = createEventEmitter<StoreEvents>();
 
   const getCartCount = (): number => cartCount;
@@ -41,13 +37,14 @@ function createAppStore() {
     getCartCount,
 
     addToCart: (product: Product): void => {
-      const existing = cart.find((item) => item.product.id === product.id);
+      const existing = cart.find((item) => item.id === product.id);
       cartCount += 1;
       if (existing) {
         existing.quantity += 1;
       } else {
-        cart.push({ product, quantity: 1 });
+        cart.push({ ...product, quantity: 1 });
       }
+      saveCartToStorage(cart);
       notifyCartUpdated();
     },
 

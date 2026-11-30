@@ -26,3 +26,7 @@ export interface Product {
   inStock: boolean;
   isPopular: boolean;
 }
+
+export interface CartItem extends Product {
+  quantity: number;
+}
