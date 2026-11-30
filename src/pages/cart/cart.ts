@@ -10,195 +10,304 @@ import {
   saveCartToStorage,
   type CartItem,
 } from "@/utils/cart";
+import {
+  createElement,
+  getElementButton,
+  getElementDiv,
+  getElementForm,
+  getElementH1,
+  getElementH2,
+  getElementInput,
+  getElementP,
+  getElementSection,
+  getElementSpan,
+} from "@/utils/get-element";
 
 const fallbackItems: CartItem[] = products.slice(0, 3).map((item, index) => ({
   ...item,
   quantity: index + 1,
 }));
 
-function renderCartItem(item: CartItem): string {
+type CartAction = "increase" | "decrease" | "remove";
+
+function createCartItemElement(
+  item: CartItem,
+  onAction: (id: string, action: CartAction) => void
+): HTMLElement {
   const itemTotal = (item.price * item.quantity).toFixed(2);
 
-  return `
-    <article class="cart-item" data-id="${item.id}">
-      <img
-        class="cart-item__img"
-        src="${item.image}"
-        alt="${item.title}"
-      />
-      <div class="cart-item__info">
-        <h2 class="cart-item__title">${item.title}</h2>
-        <p class="cart-item__price">${item.price.toFixed(2)} ${CURRENCY_SYMBOL}</p>
-        <div class="cart-item__controls" role="group" aria-label="Количество товара">
-          <button
-            type="button"
-            class="btn cart-item__btn"
-            data-action="decrease"
-            aria-label="Уменьшить количество"
-          >-</button>
-          <output class="cart-item__quantity">${item.quantity}</output>
-          <button
-            type="button"
-            class="btn cart-item__btn"
-            data-action="increase"
-            aria-label="Увеличить количество"
-          >+</button>
-        </div>
-      </div>
-      <div class="cart-item__total">
-        <span class="cart-item__total-price">${itemTotal} ${CURRENCY_SYMBOL}</span>
-        <button
-          type="button"
-          class="btn btn--accent cart-item__remove"
-          data-action="remove"
-          aria-label="Удалить ${item.title}"
-        >
-          Удалить
-        </button>
-      </div>
-    </article>
-  `;
+  const image = createElement({
+    tag: "img",
+    classes: "cart-item__img",
+    attributes: {
+      src: item.image,
+      alt: item.title,
+    },
+  });
+
+  const decreaseBtn = getElementButton({
+    classes: "btn cart-item__btn",
+    text: "-",
+    attributes: {
+      type: "button",
+      "aria-label": "Уменьшить количество",
+    },
+    events: {
+      click: () => onAction(item.id, "decrease"),
+    },
+  });
+
+  const quantityOutput = createElement({
+    tag: "output",
+    classes: "cart-item__quantity",
+    text: String(item.quantity),
+  });
+
+  const increaseBtn = getElementButton({
+    classes: "btn cart-item__btn",
+    text: "+",
+    attributes: {
+      type: "button",
+      "aria-label": "Увеличить количество",
+    },
+    events: {
+      click: () => onAction(item.id, "increase"),
+    },
+  });
+
+  const controls = getElementDiv({
+    classes: "cart-item__controls",
+    attributes: {
+      role: "group",
+      "aria-label": "Количество товара",
+    },
+    children: [decreaseBtn, quantityOutput, increaseBtn],
+  });
+
+  const info = getElementDiv({
+    classes: "cart-item__info",
+    children: [
+      getElementH2({ classes: "cart-item__title", text: item.title }),
+      getElementP({
+        classes: "cart-item__price",
+        text: `${item.price.toFixed(2)} ${CURRENCY_SYMBOL}`,
+      }),
+      controls,
+    ],
+  });
+
+  const totalBlock = getElementDiv({
+    classes: "cart-item__total",
+    children: [
+      getElementSpan({
+        classes: "cart-item__total-price",
+        text: `${itemTotal} ${CURRENCY_SYMBOL}`,
+      }),
+      getElementButton({
+        classes: "btn btn--accent cart-item__remove",
+        text: "Удалить",
+        attributes: {
+          type: "button",
+          "aria-label": `Удалить ${item.title}`,
+        },
+        events: {
+          click: () => onAction(item.id, "remove"),
+        },
+      }),
+    ],
+  });
+
+  return createElement({
+    tag: "article",
+    classes: "cart-item",
+    children: [image, info, totalBlock],
+  });
 }
 
-function renderEmptyCart(orderCompleted: boolean): string {
+function createEmptyCartElement(orderCompleted: boolean): HTMLDivElement {
   const message = orderCompleted ? "Заказ оформлен! Корзина очищена." : "В корзине пока пусто.";
 
-  return `
-    <div class="cart-empty card">
-      <p class="cart-empty__text">${message}</p>
-      <a class="btn btn--primary" href="#catalog">Перейти в каталог</a>
-    </div>
-  `;
+  return getElementDiv({
+    classes: "cart-empty card",
+    children: [
+      getElementP({ classes: "cart-empty__text", text: message }),
+      createElement({
+        tag: "a",
+        classes: "btn btn--primary",
+        text: "Перейти в каталог",
+        attributes: { href: "#catalog" },
+      }),
+    ],
+  });
 }
 
-export const CartPage = () => {
+function createSummaryRow(label: string, value: string, extraClass = ""): HTMLDivElement {
+  return getElementDiv({
+    classes: `cart-summary__row ${extraClass}`.trim(),
+    children: [getElementSpan({ text: label }), getElementSpan({ text: value })],
+  });
+}
+
+export const CartPage = (): HTMLElement => {
   const storedItems = loadCartFromStorage();
   let items: CartItem[] = storedItems.length > 0 ? storedItems : fallbackItems;
   let promoCode = "";
   let promoStatus = "";
   let orderCompleted = false;
 
-  const content = document.createElement("div");
+  const root = getElementSection({
+    classes: "cart-page container",
+  });
+
+  const handleItemAction = (id: string, action: CartAction) => {
+    orderCompleted = false;
+
+    if (action === "increase") {
+      items = changeItemQuantity(items, id, 1);
+    } else if (action === "decrease") {
+      items = changeItemQuantity(items, id, -1);
+    } else if (action === "remove") {
+      items = removeCartItem(items, id);
+    }
+
+    saveCartToStorage(items);
+    render();
+  };
 
   const render = () => {
     const { subtotal, discount, total, promoApplied } = calculateTotals(items, promoCode);
     const hintText = promoStatus || "Доступен промокод SALE10 на скидку 10%";
 
-    content.innerHTML = `
-      <section class="cart-page container">
-        <div class="cart-page__header">
-          <h1>Корзина</h1>
-          <a class="cart-page__back" href="#catalog">← В каталог</a>
-        </div>
-
-        ${
-          items.length === 0
-            ? renderEmptyCart(orderCompleted)
-            : `
-          <div class="cart-layout">
-            <div class="cart-list">
-              ${items.map(renderCartItem).join("")}
-            </div>
-
-            <aside class="cart-summary card" aria-label="Итого по заказу">
-              <h2 class="cart-summary__title">Ваш заказ</h2>
-
-              <form class="cart-promo" data-promo-form>
-                <label class="cart-promo__label" for="promo-input">Промокод</label>
-                <div class="cart-promo__row">
-                  <input
-                    id="promo-input"
-                    class="input cart-promo__input"
-                    type="text"
-                    value="${promoCode}"
-                    placeholder="Введите SALE10"
-                  />
-                  <button class="btn btn--primary" type="submit">Применить</button>
-                </div>
-                <p class="cart-promo__hint">${hintText}</p>
-              </form>
-
-              <div class="cart-summary__rows">
-                <div class="cart-summary__row">
-                  <span>Товары</span>
-                  <span>${subtotal.toFixed(2)} ${CURRENCY_SYMBOL}</span>
-                </div>
-                <div class="cart-summary__row ${promoApplied ? "cart-summary__row--discount" : ""}">
-                  <span>Скидка</span>
-                  <span>−${discount.toFixed(2)} ${CURRENCY_SYMBOL}</span>
-                </div>
-                <div class="cart-summary__row cart-summary__row--total">
-                  <span>Итого</span>
-                  <span>${total.toFixed(2)} ${CURRENCY_SYMBOL}</span>
-                </div>
-              </div>
-
-              <button class="btn btn--primary cart-summary__checkout" type="button" data-checkout>
-                Оформить заказ
-              </button>
-            </aside>
-          </div>
-        `
-        }
-      </section>
-    `;
-
-    bindEvents();
-  };
-
-  const bindEvents = () => {
-    content.querySelectorAll<HTMLElement>("[data-action]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const card = btn.closest<HTMLElement>("[data-id]");
-        const id = card?.dataset.id;
-        const action = btn.dataset.action;
-        if (!id || !action) return;
-
-        orderCompleted = false;
-
-        if (action === "increase") {
-          items = changeItemQuantity(items, id, 1);
-        } else if (action === "decrease") {
-          items = changeItemQuantity(items, id, -1);
-        } else if (action === "remove") {
-          items = removeCartItem(items, id);
-        }
-
-        saveCartToStorage(items);
-        render();
-      });
+    const header = getElementDiv({
+      classes: "cart-page__header",
+      children: [
+        getElementH1({ text: "Корзина" }),
+        createElement({
+          tag: "a",
+          classes: "cart-page__back",
+          text: "← В каталог",
+          attributes: { href: "#catalog" },
+        }),
+      ],
     });
 
-    const promoForm = content.querySelector<HTMLFormElement>("[data-promo-form]");
-    const promoInput = content.querySelector<HTMLInputElement>("#promo-input");
+    const bodyContent =
+      items.length === 0
+        ? createEmptyCartElement(orderCompleted)
+        : (() => {
+            const cartList = getElementDiv({
+              classes: "cart-list",
+              children: items.map((item) => createCartItemElement(item, handleItemAction)),
+            });
 
-    promoForm?.addEventListener("submit", (event) => {
-      event.preventDefault();
-      promoCode = promoInput?.value ?? "";
-      const cleaned = promoCode.trim().toUpperCase();
+            const promoInput = getElementInput({
+              classes: "input cart-promo__input",
+              attributes: {
+                id: "promo-input",
+                type: "text",
+                value: promoCode,
+                placeholder: "Введите SALE10",
+              },
+            });
 
-      if (!cleaned) {
-        promoStatus = "Введите промокод SALE10";
-      } else if (cleaned === "SALE10") {
-        promoStatus = "Промокод SALE10 применён (−10%)";
-      } else {
-        promoStatus = "Неверный промокод. Попробуйте SALE10";
-      }
+            const promoForm = getElementForm({
+              classes: "cart-promo",
+              events: {
+                submit: (event) => {
+                  event.preventDefault();
+                  promoCode = promoInput.value;
+                  const cleaned = promoCode.trim().toUpperCase();
 
-      render();
-    });
+                  if (!cleaned) {
+                    promoStatus = "Введите промокод SALE10";
+                  } else if (cleaned === "SALE10") {
+                    promoStatus = "Промокод SALE10 применён (−10%)";
+                  } else {
+                    promoStatus = "Неверный промокод. Попробуйте SALE10";
+                  }
 
-    const checkoutBtn = content.querySelector<HTMLButtonElement>("[data-checkout]");
-    checkoutBtn?.addEventListener("click", () => {
-      items = [];
-      promoCode = "";
-      promoStatus = "";
-      orderCompleted = true;
-      saveCartToStorage(items);
-      render();
-    });
+                  render();
+                },
+              },
+              children: [
+                createElement({
+                  tag: "label",
+                  classes: "cart-promo__label",
+                  text: "Промокод",
+                  attributes: { for: "promo-input" },
+                }),
+                getElementDiv({
+                  classes: "cart-promo__row",
+                  children: [
+                    promoInput,
+                    getElementButton({
+                      classes: "btn btn--primary",
+                      text: "Применить",
+                      attributes: { type: "submit" },
+                    }),
+                  ],
+                }),
+                getElementP({
+                  classes: "cart-promo__hint",
+                  text: hintText,
+                }),
+              ],
+            });
+
+            const summaryRows = getElementDiv({
+              classes: "cart-summary__rows",
+              children: [
+                createSummaryRow("Товары", `${subtotal.toFixed(2)} ${CURRENCY_SYMBOL}`),
+                createSummaryRow(
+                  "Скидка",
+                  `−${discount.toFixed(2)} ${CURRENCY_SYMBOL}`,
+                  promoApplied ? "cart-summary__row--discount" : ""
+                ),
+                createSummaryRow(
+                  "Итого",
+                  `${total.toFixed(2)} ${CURRENCY_SYMBOL}`,
+                  "cart-summary__row--total"
+                ),
+              ],
+            });
+
+            const checkoutBtn = getElementButton({
+              classes: "btn btn--primary cart-summary__checkout",
+              text: "Оформить заказ",
+              attributes: { type: "button" },
+              events: {
+                click: () => {
+                  items = [];
+                  promoCode = "";
+                  promoStatus = "";
+                  orderCompleted = true;
+                  saveCartToStorage(items);
+                  render();
+                },
+              },
+            });
+
+            const summary = createElement({
+              tag: "aside",
+              classes: "cart-summary card",
+              attributes: { "aria-label": "Итого по заказу" },
+              children: [
+                getElementH2({ classes: "cart-summary__title", text: "Ваш заказ" }),
+                promoForm,
+                summaryRows,
+                checkoutBtn,
+              ],
+            });
+
+            return getElementDiv({
+              classes: "cart-layout",
+              children: [cartList, summary],
+            });
+          })();
+
+    root.replaceChildren(header, bodyContent);
   };
 
   render();
-  return content;
+  return root;
 };
