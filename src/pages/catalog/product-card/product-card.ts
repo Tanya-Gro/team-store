@@ -1,6 +1,6 @@
 import { appStore } from "@/app/store/app-store";
 import { category_labels, type Product } from "@/data/types";
-import { formatPrice } from "@/utils/catalog-helpers";
+import { formatPrice } from "@/utils/format-price";
 import {
   getElementArticle,
   getElementButton,
